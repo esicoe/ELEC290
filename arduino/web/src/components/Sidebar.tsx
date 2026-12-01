@@ -1,3 +1,4 @@
+import { useRef } from "preact/hooks";
 import type { Link } from "../api";
 import { GearIcon, MessageIcon, TelescopeIcon, UserIcon } from "../icons";
 
@@ -13,23 +14,39 @@ interface Props {
   page: string;
 }
 
+// The link counts as poor while corrupted frames keep arriving.
+const POOR_FOR_MS = 10_000;
+
+function useQuality(link: Link | null) {
+  const lastBad = useRef<{ count: number; at: number } | null>(null);
+  if (!link) return null;
+  const now = Date.now();
+  if (lastBad.current === null) {
+    lastBad.current = { count: link.rxBad, at: 0 };
+  } else if (link.rxBad !== lastBad.current.count) {
+    lastBad.current = { count: link.rxBad, at: now };
+  }
+  return now - lastBad.current.at < POOR_FOR_MS ? "Poor" : "Good";
+}
+
 export function Sidebar({ link, page }: Props) {
   const title = !link ? "Connecting" : link.connected ? "Connected" : "Disconnected";
+  const quality = useQuality(link);
   return (
     <aside class="contents sm:flex sm:w-56 sm:shrink-0 sm:flex-col sm:border-r sm:border-line">
       <header class="border-b border-line px-5 py-3 sm:border-0 sm:pt-6">
         <h1 class="text-2xl sm:text-3xl" aria-live="polite">{title}</h1>
         {link && (
           <p class="mt-1 text-xs text-muted">
-            {link.connected ? "Connected to your device via IR." : "No IR link to your device."}
+            {link.connected ? `${link.me} linked to ${link.peer} via IR.` : `${link.me}: no IR link.`}
           </p>
         )}
-        <div className="flex">
-          {link?.connected && link.rssiDbm !== null && <div className="gap-x-1 flex flex-row">
-            <p class="mt-1 text-xs text-muted border rounded-md p-1">Good</p>
-            <p class="mt-1 text-xs text-muted border rounded-md p-1">{link.rssiDbm} dBm</p>
-          </div>}
-        </div>
+        {link?.connected && (
+          <div class="flex flex-row gap-x-1">
+            <p class="mt-1 rounded-md border p-1 text-xs text-muted">{quality}</p>
+            <p class="mt-1 rounded-md border p-1 text-xs text-muted">{link.baud} baud</p>
+          </div>
+        )}
       </header>
       <nav class="order-last flex justify-around border-t border-line p-2 sm:order-none sm:grow sm:flex-col sm:justify-start sm:gap-1 sm:border-0">
         {ITEMS.map(({ page: name, label, Icon }) => (

@@ -48,10 +48,13 @@ export function MessageList({ messages }: { messages: Message[] }) {
             </div>
             <div class="flex shrink-0 flex-col items-end gap-1">
               <span className="text-sm text-muted">{ago(message.sentAt, now)}</span>
-              <span class="flex gap-2">
-                {message.sent && <CheckIcon label="Sent" color="text-sent" />}
-                {message.delivered && <CheckIcon label="Delivered" color="text-delivered" />}
-              </span>
+              {message.mine && (
+                <span class="flex gap-2">
+                  {message.sent && <CheckIcon label="Sent" color="text-sent" />}
+                  {message.delivered && <CheckIcon label="Delivered" color="text-delivered" />}
+                  {message.failed && <span class="text-sm text-failed">Not delivered</span>}
+                </span>
+              )}
             </div>
           </li>
         ))}

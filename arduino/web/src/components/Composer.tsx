@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { MAX_MESSAGE_LENGTH } from "../api";
+import { isSendable, MAX_MESSAGE_LENGTH } from "../api";
 import { SendIcon } from "../icons";
 
 interface Props {
@@ -10,7 +10,8 @@ interface Props {
 export function Composer({ disabled, onSend }: Props) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const sendable = isSendable(text);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -28,23 +29,27 @@ export function Composer({ disabled, onSend }: Props) {
   const submit = async (event: Event) => {
     event.preventDefault();
     const message = text.trim();
-    if (!message || disabled || sending) return;
+    if (!message || !sendable || disabled || sending) return;
     setSending(true);
-    setFailed(false);
+    setError(null);
     try {
       await onSend(message);
       setText("");
-    } catch {
-      setFailed(true);
+    } catch (reason) {
+      setError(`Message not sent: ${reason instanceof Error ? reason.message : "try again"}.`);
     }
     setSending(false);
   };
 
+  const alert = sendable
+    ? error
+    : "Only plain ASCII characters can be sent over IR (no emoji or accents).";
+
   return (
     <form onSubmit={submit} class="border-t border-line p-3">
-      {failed && (
+      {alert && (
         <p role="alert" class="pb-2 text-sm">
-          Message not sent. Try again.
+          {alert}
         </p>
       )}
       <div class="flex gap-3">
@@ -63,7 +68,7 @@ export function Composer({ disabled, onSend }: Props) {
         <button
           class="rounded-lg border border-line px-2 py-1 hover:bg-white/5 disabled:opacity-50"
           aria-label="Send"
-          disabled={disabled}
+          disabled={disabled || !sendable}
         >
           <SendIcon />
         </button>

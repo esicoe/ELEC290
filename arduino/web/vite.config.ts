@@ -5,6 +5,12 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [preact(), tailwindcss()],
   publicDir: false,
+  // "npm run dev" with this computer on a module's WiFi: the API goes to the board.
+  server: {
+    proxy: Object.fromEntries(
+      ["/status", "/messages", "/send"].map((path) => [path, "http://192.168.4.1"]),
+    ),
+  },
   build: {
     assetsDir: "a",
     modulePreload: { polyfill: false },

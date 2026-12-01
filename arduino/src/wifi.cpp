@@ -4,18 +4,14 @@
 #include <WiFiNINA.h>
 #include <utility/wifi_drv.h>
 
+#include "node_config.h" // WIFI_SSID comes from NODE_ID
+
 namespace
 {
 
-	const char SSID[] = "OpticalModule01";
-	const char PASSPHRASE[] = "opticalmodule01";
-	const uint8_t CHANNEL = 6;
-
-	static_assert(sizeof(SSID) - 1 >= 1 && sizeof(SSID) - 1 <= WL_SSID_MAX_LENGTH,
-								"SSID must be 1-32 characters");
-	static_assert(sizeof(PASSPHRASE) - 1 >= 8 &&
-										sizeof(PASSPHRASE) - 1 <= WL_WPA_KEY_MAX_LENGTH,
-								"WPA2 passphrase must be 8-63 characters");
+	static_assert(sizeof(WIFI_SSID) - 1 <= WL_SSID_MAX_LENGTH, "SSID too long");
+	static_assert(sizeof(WIFI_PASSPHRASE) - 1 <= WL_WPA_KEY_MAX_LENGTH,
+								"WPA2 passphrase too long");
 
 	const uint32_t POLL_INTERVAL_MS = 250;
 	const uint32_t START_TIMEOUT_MS = 10000;
@@ -41,7 +37,8 @@ namespace
 	void start()
 	{
 		const int8_t result = WiFiDrv::wifiSetApPassphrase(
-				SSID, sizeof(SSID) - 1, PASSPHRASE, sizeof(PASSPHRASE) - 1, CHANNEL);
+				WIFI_SSID, sizeof(WIFI_SSID) - 1, WIFI_PASSPHRASE,
+				sizeof(WIFI_PASSPHRASE) - 1, WIFI_CHANNEL);
 		enter(result == WL_FAILURE ? State::Failed : State::Starting);
 	}
 
@@ -59,7 +56,29 @@ namespace Hotspot
 	void begin()
 	{
 		WiFiDrv::wifiDriverInit();
+		const char *firmware = WiFi.firmwareVersion();
+		Serial.print(F("WiFi module firmware "));
+		Serial.print(firmware);
+		if (strcmp(firmware, WIFI_FIRMWARE_LATEST_VERSION) < 0)
+		{
+			Serial.print(F(" - older than " WIFI_FIRMWARE_LATEST_VERSION
+										 ", update it if the hotspot does not appear"));
+		}
+		Serial.println();
 		start();
+	}
+
+	void printStatus(Print &out)
+	{
+		out.print(F("WiFi \""));
+		out.print(WIFI_SSID);
+		out.print(F("\": "));
+		out.print(state == State::Up ? F("up") : state == State::Starting ? F("starting") : F("failed"));
+		out.print(F(", module status "));
+		out.print(WiFi.status());
+		out.print(F(" (7 = AP listening, 8 = AP with clients), "));
+		out.print(WiFi.firmwareVersion());
+		out.println();
 	}
 
 	void update()
@@ -89,7 +108,9 @@ namespace Hotspot
 			if (running)
 			{
 				enter(State::Up);
-				Serial.println(F("Hotspot up at http://192.168.4.1"));
+				Serial.print(F("Hotspot \""));
+				Serial.print(WIFI_SSID);
+				Serial.println(F("\" up at http://192.168.4.1"));
 			}
 			else if (status == WL_AP_FAILED || now - stateSince >= START_TIMEOUT_MS)
 			{

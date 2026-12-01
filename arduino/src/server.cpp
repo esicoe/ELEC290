@@ -4,6 +4,9 @@
 #include <WiFiNINA.h>
 #include <utility/server_drv.h>
 
+#include "fso_link.h"
+#include "message_store.h"
+#include "node_config.h"
 #include "web_assets.h"
 #include "wifi_hotspot.h"
 
@@ -30,10 +33,17 @@ namespace
 
 	const uint8_t STATE_LISTENING = 1;
 
+	const char CONTENT_LENGTH[] = "content-length:"; // lower case
+	const uint8_t CONTENT_LENGTH_SIZE = sizeof(CONTENT_LENGTH) - 1;
+	const uint8_t NO_MATCH = 0xFF;
+	const uint16_t MAX_REQUEST_BODY = SCRATCH_SIZE - 1;
+
 	struct Request
 	{
 		const char *path;	 // "/status"
 		const char *query; // text after '?', or ""
+		const char *body;	 // POST body, not NUL-terminated; it lives in scratch
+		uint16_t bodyLength;
 	};
 
 	struct Response
@@ -45,6 +55,17 @@ namespace
 		const char *body;					// must stay valid after the handler returns
 		uint16_t length;
 		char *scratch; // SCRATCH_SIZE bytes, safe to use as the body
+
+		// Streamed body, for responses larger than scratch: called again each
+		// time the previous piece has been sent, it writes the next piece into
+		// scratch and returns its length, or 0 when done. No Content-Length is
+		// sent; the body ends when the connection closes.
+		uint16_t (*fill)(Response &);
+		uint16_t cursor; // state for fill
+		uint16_t last;
+		uint8_t step;
+		uint8_t offset;
+		bool first;
 	};
 
 	const char JSON[] = "application/json";
@@ -80,19 +101,181 @@ namespace
 	{
 		response.contentType = JSON;
 		response.body = response.scratch;
-		response.length = snprintf(response.scratch, SCRATCH_SIZE,
-															 "{\"uptime_ms\":%lu}", millis());
+		response.length = snprintf(
+				response.scratch, SCRATCH_SIZE,
+				"{\"name\":\"%s\",\"peer\":\"%s\",\"link\":%s,\"baud\":%lu,"
+				"\"max_baud\":%lu,\"rx_bad\":%u,\"uptime_ms\":%lu}",
+				NODE_NAME, Link::peerName(), Link::isUp() ? "true" : "false",
+				Link::baud(), Link::maxBaud(), Link::rxBad(), millis());
+	}
+
+	const char *stateName(Messages::State state)
+	{
+		switch (state)
+		{
+		case Messages::State::Queued:
+			return "queued";
+		case Messages::State::Sent:
+			return "sent";
+		case Messages::State::Delivered:
+			return "delivered";
+		case Messages::State::Failed:
+			return "failed";
+		default:
+			return "received";
+		}
+	}
+
+	enum : uint8_t
+	{
+		LIST_OPEN,
+		LIST_HEAD,
+		LIST_TEXT,
+		LIST_TAIL,
+		LIST_CLOSE,
+		LIST_DONE
+	};
+
+	// [{"id":5,"from":"Node02","mine":false,"state":"received","age_ms":1234,"text":"..."},...]
+	uint16_t fillMessages(Response &r)
+	{
+		char *out = r.scratch;
+		const uint16_t cap = SCRATCH_SIZE - 1;
+		uint16_t n = 0;
+		for (;;)
+		{
+			switch (r.step)
+			{
+			case LIST_OPEN:
+				out[n++] = '[';
+				r.step = LIST_HEAD;
+				break;
+
+			case LIST_HEAD:
+			{
+				if (r.cursor > r.last)
+				{
+					r.step = LIST_CLOSE;
+					break;
+				}
+				const Messages::Entry *e = Messages::find(r.cursor);
+				if (e == nullptr)
+				{
+					r.cursor++; // dropped since the request arrived
+					break;
+				}
+				const int length = snprintf(
+						out + n, cap + 1 - n,
+						"%s{\"id\":%u,\"from\":\"%s\",\"mine\":%s,\"state\":\"%s\","
+						"\"age_ms\":%lu,\"text\":\"",
+						r.first ? "" : ",", e->id, e->from,
+						e->state == Messages::State::Received ? "false" : "true",
+						stateName(e->state), millis() - e->stampMs);
+				if (length < 0 || length > cap - n)
+				{
+					return n; // next piece
+				}
+				n += length;
+				r.first = false;
+				r.offset = 0;
+				r.step = LIST_TEXT;
+				break;
+			}
+
+			case LIST_TEXT:
+			{
+				const Messages::Entry *e = Messages::find(r.cursor);
+				while (e != nullptr && e->text[r.offset] != '\0')
+				{
+					if (n + 2 > cap)
+					{
+						return n;
+					}
+					const char ch = e->text[r.offset++];
+					if (ch == '"' || ch == '\\')
+					{
+						out[n++] = '\\';
+					}
+					out[n++] = ch;
+				}
+				r.step = LIST_TAIL;
+				break;
+			}
+
+			case LIST_TAIL:
+				if (n + 2 > cap)
+				{
+					return n;
+				}
+				out[n++] = '"';
+				out[n++] = '}';
+				r.cursor++;
+				r.step = LIST_HEAD;
+				break;
+
+			case LIST_CLOSE:
+				if (n + 1 > cap)
+				{
+					return n;
+				}
+				out[n++] = ']';
+				r.step = LIST_DONE;
+				break;
+
+			default:
+				return n;
+			}
+		}
+	}
+
+	void handleMessages(const Request &, Response &response)
+	{
+		response.contentType = JSON;
+		response.fill = fillMessages;
+		response.cursor = Messages::oldestId();
+		response.last = Messages::newestId();
+		response.step = LIST_OPEN;
+		response.first = true;
+	}
+
+	// POST /send, body = the message as text/plain.
+	void handleSend(const Request &request, Response &response)
+	{
+		if (!Messages::isValidText(request.body, request.bodyLength))
+		{
+			sendError(response, "400 Bad Request",
+								"Messages must be 1-120 plain ASCII characters\n");
+			return;
+		}
+		if (!Link::isUp())
+		{
+			sendError(response, "503 Service Unavailable", "No IR link\n");
+			return;
+		}
+		const uint16_t id = Link::send(request.body, request.bodyLength);
+		if (id == 0)
+		{
+			sendError(response, "503 Service Unavailable", "Send queue full, try again\n");
+			return;
+		}
+		response.status = "202 Accepted";
+		response.contentType = JSON;
+		response.body = response.scratch; // the request body is no longer needed
+		response.length = snprintf(response.scratch, SCRATCH_SIZE, "{\"id\":%u}", id);
 	}
 
 	struct Route
 	{
+		const char *method;
 		const char *path;
 		void (*handler)(const Request &, Response &);
 	};
 
 	// Add new URLs here. The UI's own files come from web_assets.h.
 	const Route ROUTES[] = {
-			{"/status", handleStatus},
+			{"GET", "/status", handleStatus},
+			{"GET", "/messages", handleMessages},
+			{"POST", "/send", handleSend},
 	};
 
 	enum class State : uint8_t
@@ -116,6 +299,10 @@ namespace
 		bool lineDone;
 		bool lineTooLong;
 		bool headerEmpty; // no characters seen yet on the current header line
+		uint8_t headerMatch; // characters of "content-length:" matched so far
+		bool headersDone;
+		uint16_t contentLength;
+		uint16_t bodyLength; // the body is read into scratch
 
 		// Response
 		Response response;
@@ -228,6 +415,10 @@ namespace
 		slot->lineDone = false;
 		slot->lineTooLong = false;
 		slot->headerEmpty = true;
+		slot->headerMatch = NO_MATCH;
+		slot->headersDone = false;
+		slot->contentLength = 0;
+		slot->bodyLength = 0;
 		slot->sent = 0;
 		enter(*slot, State::Reading);
 	}
@@ -241,6 +432,21 @@ namespace
 			return 0;
 		}
 		return length <= RX_CHUNK ? length : 0;
+	}
+
+	// Watches each header line for "Content-Length: <n>", in any case.
+	void matchHeader(Connection &c, char ch)
+	{
+		if (c.headerMatch < CONTENT_LENGTH_SIZE)
+		{
+			const char lower = (ch >= 'A' && ch <= 'Z') ? ch + ('a' - 'A') : ch;
+			c.headerMatch = lower == CONTENT_LENGTH[c.headerMatch] ? c.headerMatch + 1 : NO_MATCH;
+		}
+		else if (c.headerMatch == CONTENT_LENGTH_SIZE && ch >= '0' && ch <= '9')
+		{
+			const uint16_t value = c.contentLength * 10 + (ch - '0');
+			c.contentLength = value > 9999 ? 9999 : value;
+		}
 	}
 
 	bool parse(Connection &c, char ch)
@@ -262,7 +468,12 @@ namespace
 		}
 		if (c.lineDone)
 		{
+			if (c.headerEmpty)
+			{
+				c.headerMatch = 0; // first character of a header line
+			}
 			c.headerEmpty = false;
+			matchHeader(c, ch);
 		}
 		else if (c.lineLength < LINE_SIZE - 1)
 		{
@@ -285,10 +496,16 @@ namespace
 		response.body = "";
 		response.length = 0;
 		response.scratch = c.scratch;
+		response.fill = nullptr;
 
 		if (c.lineTooLong)
 		{
 			sendError(response, "414 URI Too Long", "URI too long\n");
+			return;
+		}
+		if (c.contentLength > MAX_REQUEST_BODY)
+		{
+			sendError(response, "413 Payload Too Large", "Body too large\n");
 			return;
 		}
 
@@ -303,15 +520,9 @@ namespace
 		}
 		*path++ = '\0';
 		*end = '\0';
+		const char *method = c.line;
 
-		if (strcmp(c.line, "GET") != 0)
-		{
-			sendError(response, "405 Method Not Allowed", "Method not allowed\n");
-			response.extraHeaders = "Allow: GET\r\n";
-			return;
-		}
-
-		Request request = {path, ""};
+		Request request = {path, "", c.scratch, c.bodyLength};
 		char *query = strchr(path, '?');
 		if (query != nullptr)
 		{
@@ -319,29 +530,54 @@ namespace
 			request.query = query + 1;
 		}
 
+		const char *allowed = nullptr; // the method this path does accept
 		for (const Route &candidate : ROUTES)
 		{
-			if (strcmp(path, candidate.path) == 0)
+			if (strcmp(path, candidate.path) != 0)
 			{
-				candidate.handler(request, response);
-				const bool generated = response.body == response.scratch;
-				if (response.length > (generated ? SCRATCH_SIZE - 1 : MAX_BODY))
-				{
-					sendError(response, "500 Internal Server Error",
-										"Response too large\n");
-				}
-				return;
+				continue;
 			}
+			if (strcmp(method, candidate.method) != 0)
+			{
+				allowed = candidate.method;
+				continue;
+			}
+			candidate.handler(request, response);
+			const bool generated = response.body == response.scratch;
+			if (response.length > (generated ? SCRATCH_SIZE - 1 : MAX_BODY))
+			{
+				sendError(response, "500 Internal Server Error",
+									"Response too large\n");
+			}
+			return;
 		}
 		for (const Asset &asset : ASSETS)
 		{
 			if (strcmp(path, asset.path) == 0)
 			{
-				sendAsset(response, asset);
-				return;
+				if (strcmp(method, "GET") == 0)
+				{
+					sendAsset(response, asset);
+					return;
+				}
+				allowed = "GET";
+				break;
 			}
 		}
+		if (allowed != nullptr)
+		{
+			sendError(response, "405 Method Not Allowed", "Method not allowed\n");
+			response.extraHeaders =
+					strcmp(allowed, "POST") == 0 ? "Allow: POST\r\n" : "Allow: GET\r\n";
+			return;
+		}
 		sendError(response, "404 Not Found", "Not found\n");
+	}
+
+	void finishRequest(Connection &c)
+	{
+		route(c);
+		enter(c, State::SendingHeader);
 	}
 
 	void stepReading(Connection &c)
@@ -350,10 +586,23 @@ namespace
 		const uint8_t length = receive(c, buffer);
 		for (uint8_t i = 0; i < length; i++)
 		{
-			if (parse(c, buffer[i]))
+			if (!c.headersDone)
 			{
-				route(c);
-				enter(c, State::SendingHeader);
+				if (parse(c, buffer[i]))
+				{
+					c.headersDone = true;
+					if (c.contentLength == 0 || c.contentLength > MAX_REQUEST_BODY)
+					{
+						finishRequest(c); // nothing to read, or a 413
+						return;
+					}
+				}
+				continue;
+			}
+			c.scratch[c.bodyLength++] = buffer[i];
+			if (c.bodyLength == c.contentLength)
+			{
+				finishRequest(c);
 				return;
 			}
 		}
@@ -365,16 +614,22 @@ namespace
 
 	void stepSendingHeader(Connection &c)
 	{
+		char contentLength[28] = ""; // a streamed body ends when the connection closes
+		if (c.response.fill == nullptr)
+		{
+			snprintf(contentLength, sizeof(contentLength), "Content-Length: %u\r\n",
+							 c.response.length);
+		}
 		char header[HEADER_SIZE];
 		const int length = snprintf(header, sizeof(header),
 																"HTTP/1.1 %s\r\n"
 																"Content-Type: %s\r\n"
-																"Content-Length: %u\r\n"
+																"%s"
 																"Cache-Control: %s\r\n"
 																"%s"
 																"Connection: close\r\n\r\n",
 																c.response.status, c.response.contentType,
-																c.response.length, c.response.cacheControl,
+																contentLength, c.response.cacheControl,
 																c.response.extraHeaders);
 		if (length < 0 || length >= static_cast<int>(sizeof(header)) ||
 				ServerDrv::sendData(c.sock, reinterpret_cast<uint8_t *>(header),
@@ -383,11 +638,24 @@ namespace
 			close(c);
 			return;
 		}
-		enter(c, c.response.length > 0 ? State::SendingBody : State::Linger);
+		const bool hasBody = c.response.length > 0 || c.response.fill != nullptr;
+		enter(c, hasBody ? State::SendingBody : State::Linger);
 	}
 
 	void stepSendingBody(Connection &c)
 	{
+		Response &r = c.response;
+		if (r.fill != nullptr && c.sent == r.length) // previous piece fully sent
+		{
+			r.length = r.fill(r);
+			r.body = r.scratch;
+			c.sent = 0;
+			if (r.length == 0)
+			{
+				enter(c, State::Linger);
+				return;
+			}
+		}
 		const uint16_t remaining = c.response.length - c.sent;
 		const uint16_t chunk = remaining < TX_CHUNK ? remaining : TX_CHUNK;
 		const uint16_t written = ServerDrv::sendData(
@@ -399,7 +667,7 @@ namespace
 			return;
 		}
 		c.sent += written;
-		if (c.sent == c.response.length)
+		if (c.sent == c.response.length && r.fill == nullptr)
 		{
 			enter(c, State::Linger);
 		}

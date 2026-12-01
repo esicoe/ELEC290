@@ -7,6 +7,7 @@
   --color-line: #555;
   --color-sent: #40b05a;
   --color-delivered: #4da3ff;
+  --color-failed: #ff6b6b;
 }
 
 @layer base {

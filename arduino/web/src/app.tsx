@@ -25,13 +25,14 @@ export function App() {
 
   const refresh = async () => {
     const request = ++latest.current;
-    let newLink: Link = { connected: false, rssiDbm: null };
+    let newLink: Link | null = null;
     let newMessages: Message[] | null = null;
     try {
       newLink = await getLink();
       newMessages = await getMessages();
     } catch {
-      newLink = { connected: false, rssiDbm: null };
+      // The module is unreachable (WiFi dropped): "Connecting", last messages kept.
+      newLink = null;
     }
     // Ignore a slow response that a newer request has overtaken.
     if (request !== latest.current) return;

@@ -1,54 +1,89 @@
+// Talks to the firmware's HTTP routes in src/server.cpp.
+
 export interface Message {
   id: number;
   from: string;
   text: string;
   sentAt: number; // Date.now() time
+  mine: boolean; // sent from this module
   sent: boolean; // transmitted over IR
   delivered: boolean; // acknowledged by the other module
+  failed: boolean; // never acknowledged, gave up
 }
 
 export interface Link {
-  connected: boolean;
-  rssiDbm: number | null;
+  connected: boolean; // the other module is heard over IR
+  me: string; // this module's chat name, e.g. "Node01"
+  peer: string; // the other module's name, "" until first heard
+  baud: number; // current IR rate
+  maxBaud: number;
+  rxBad: number; // corrupted frames dropped since boot
 }
 
-export const MAX_MESSAGE_LENGTH = 120;
+export const MAX_MESSAGE_LENGTH = 120; // Messages::TEXT_MAX in the firmware
 
-const ME = "User1";
-const SENT_AFTER_MS = 800;
-const DELIVERED_AFTER_MS = 2000;
+// The IR frames carry 7-bit ASCII only.
+export const isSendable = (text: string) => /^[\x20-\x7e]*$/.test(text);
 
-const seed = (id: number, from: string, text: string, secondsAgo: number) => ({
-  id,
-  from,
-  text,
-  sentAt: Date.now() - secondsAgo * 1000,
-});
+interface StatusJson {
+  name: string;
+  peer: string;
+  link: boolean;
+  baud: number;
+  max_baud: number;
+  rx_bad: number;
+}
 
-const messages = [
-  seed(1, "User1", "Hello world!", 10),
-  seed(2, "User2", "Hello there!", 8),
-  seed(3, "User1", "How's the prototyping?", 5),
-  seed(4, "User2", "Pretty good!", 1),
-];
+interface MessageJson {
+  id: number;
+  from: string;
+  mine: boolean;
+  state: "queued" | "sent" | "delivered" | "failed" | "received";
+  age_ms: number;
+  text: string;
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(path, { cache: "no-store" });
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  return response.json();
+}
 
 export async function getLink(): Promise<Link> {
-  // Open the dev server with ?offline to see the disconnected state.
-  if (import.meta.env.DEV && location.search === "?offline") {
-    return { connected: false, rssiDbm: null };
-  }
-  return { connected: true, rssiDbm: -60 };
+  const status = await getJson<StatusJson>("/status");
+  return {
+    connected: status.link,
+    me: status.name,
+    peer: status.peer,
+    baud: status.baud,
+    maxBaud: status.max_baud,
+    rxBad: status.rx_bad,
+  };
 }
 
 export async function getMessages(): Promise<Message[]> {
   const now = Date.now();
+  const messages = await getJson<MessageJson[]>("/messages");
   return messages.map((message) => ({
-    ...message,
-    sent: message.id <= 4 || now - message.sentAt >= SENT_AFTER_MS,
-    delivered: message.id <= 4 || now - message.sentAt >= DELIVERED_AFTER_MS,
+    id: message.id,
+    from: message.from,
+    text: message.text,
+    sentAt: now - message.age_ms,
+    mine: message.mine,
+    sent: message.state === "sent" || message.state === "delivered",
+    delivered: message.state === "delivered",
+    failed: message.state === "failed",
   }));
 }
 
 export async function sendMessage(text: string): Promise<void> {
-  messages.push(seed(messages.length + 1, ME, text, 0));
+  const response = await fetch("/send", {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: text,
+  });
+  if (!response.ok) {
+    const reason = (await response.text()).trim();
+    throw new Error(reason || `Send failed (${response.status})`);
+  }
 }

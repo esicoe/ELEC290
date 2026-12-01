@@ -30,6 +30,7 @@
 #include <Arduino.h>
 #include <string.h>
 
+#include "console.h"
 #include "message_store.h"
 #include "node_config.h"
 
@@ -153,6 +154,11 @@ namespace
 	uint8_t nextSeq = 0;
 	bool seqSeeded = false;
 
+	// For the console (Link::heardCount, Link::lastFrame)
+	uint32_t heardFrames = 0;				  // valid frames from the other module
+	Link::TxFrame lastMessageFrame = {0, 0, 0, 0}; // last M frame sent, parity bits counted
+	uint8_t lastRxChars = 0;				  // characters of the frame being handled, STX to ETX
+
 	/* ----------------------------------------------------------------------- */
 	/* Helpers                                                                 */
 	/* ----------------------------------------------------------------------- */
@@ -241,11 +247,11 @@ namespace
 
 	void logRate(const __FlashStringHelper *what)
 	{
-		Serial.print(F("IR: "));
-		Serial.print(what);
-		Serial.print(' ');
-		Serial.print(RATES[rate]);
-		Serial.println(F(" baud"));
+		Console::out.print(F("IR: "));
+		Console::out.print(what);
+		Console::out.print(' ');
+		Console::out.print(RATES[rate]);
+		Console::out.println(F(" baud"));
 	}
 
 	/* ----------------------------------------------------------------------- */
@@ -410,9 +416,9 @@ namespace
 		{
 			e->state = Messages::State::Failed;
 		}
-		Serial.print(F("IR: message "));
-		Serial.print(queue[0].id);
-		Serial.println(F(" failed, no acknowledgement"));
+		Console::out.print(F("IR: message "));
+		Console::out.print(queue[0].id);
+		Console::out.println(F(" failed, no acknowledgement"));
 		popMessage();
 		if (linkUp && rate > BASE_RATE)
 		{
@@ -448,6 +454,15 @@ namespace
 		attempts++;
 		txMessageId = queue[0].id;
 		transmit(T_MESSAGE, queue[0].seq, e->text, (uint8_t)strlen(e->text));
+
+		// Record the frame for the console: its parity bits are the ones
+		// pumpTx() adds with withParity() to each byte.
+		uint8_t ones = 0;
+		for (uint8_t i = 0; i < txLength; i++)
+		{
+			ones += (withParity((uint8_t)txBuf[i]) & 0x80) ? 1 : 0;
+		}
+		lastMessageFrame = {txMessageId, txLength, ones, attempts};
 	}
 
 	// Starts the most urgent frame; only called while the transmitter is idle.
@@ -523,13 +538,14 @@ namespace
 	{
 		lastHeard = now;
 		rxGood++;
+		heardFrames++;
 		memcpy(peer, src, srcLength);
 		peer[srcLength] = '\0';
 		if (!linkUp)
 		{
 			linkUp = true;
-			Serial.print(F("IR: link up with "));
-			Serial.println(peer);
+			Console::out.print(F("IR: link up with "));
+			Console::out.println(peer);
 		}
 		if (probation)
 		{
@@ -553,6 +569,15 @@ namespace
 		lastRxSeq = seq;
 		lastRxAt = now;
 		Messages::add(peer, text, length, Messages::State::Received);
+
+		// Getting here means every byte passed its parity check and the CRC matched.
+		Console::out.print(F("rx "));
+		Console::out.print(peer);
+		Console::out.print(F(": "));
+		Console::out.write((const uint8_t *)text, length);
+		Console::out.print(F("  (parity ok on all "));
+		Console::out.print(lastRxChars);
+		Console::out.println(F(" chars, CRC ok)"));
 	}
 
 	void onAck(uint8_t seq)
@@ -637,6 +662,7 @@ namespace
 
 		const uint32_t now = millis();
 		heard(src, srcLength, now);
+		lastRxChars = (uint8_t)(n + 2); // plus STX and ETX
 
 		switch (rxBuf[0])
 		{
@@ -718,7 +744,7 @@ namespace
 		if (linkUp && now - lastHeard > LINK_TIMEOUT_MS)
 		{
 			linkUp = false;
-			Serial.println(F("IR: link lost"));
+			Console::out.println(F("IR: link lost"));
 			if (rate > BASE_RATE)
 			{
 				lowerCeiling(rate - 1);
@@ -739,9 +765,9 @@ namespace
 		if (probation && reached(now, probationEnd))
 		{
 			probation = false;
-			Serial.print(F("IR: no reply at "));
-			Serial.print(RATES[rate]);
-			Serial.println(F(" baud, going back"));
+			Console::out.print(F("IR: no reply at "));
+			Console::out.print(RATES[rate]);
+			Console::out.println(F(" baud, going back"));
 			lowerCeiling(probationFrom);
 			scheduleSwitch(probationFrom, false);
 			return;
@@ -763,7 +789,7 @@ namespace
 		if (errorCount >= ERROR_LIMIT && rate > BASE_RATE)
 		{
 			errorCount = 0;
-			Serial.println(F("IR: too many bad frames"));
+			Console::out.println(F("IR: too many bad frames"));
 			lowerCeiling(rate - 1);
 		}
 
@@ -797,11 +823,11 @@ namespace Link
 		nextRaise = now;
 		ceilingSince = now;
 		errorWindowStart = now;
-		Serial.print(F("IR: "));
-		Serial.print(NODE_NAME);
-		Serial.print(F(" on D1 (LED) / D0 (BPW40), starting at "));
-		Serial.print(RATES[rate]);
-		Serial.println(LOOPBACK ? F(" baud, LOOPBACK build") : F(" baud"));
+		Console::out.print(F("IR: "));
+		Console::out.print(NODE_NAME);
+		Console::out.print(F(" on D1 (LED) / D0 (BPW40), starting at "));
+		Console::out.print(RATES[rate]);
+		Console::out.println(LOOPBACK ? F(" baud, LOOPBACK build") : F(" baud"));
 	}
 
 	void update()
@@ -834,6 +860,21 @@ namespace Link
 		const uint16_t id = Messages::add(NODE_NAME, text, (uint8_t)length, Messages::State::Queued);
 		queue[queueCount++] = {id, nextSeq++};
 		return id;
+	}
+
+	void sayHello() { nextHello = millis(); }
+	uint32_t heardCount() { return heardFrames; }
+	uint32_t replyWindowMs() { return replyTimeoutMs(); }
+	uint32_t parityErrors() { return rxParityErrors; }
+
+	bool lastFrame(uint16_t messageId, TxFrame &out)
+	{
+		if (messageId == 0 || lastMessageFrame.messageId != messageId)
+		{
+			return false;
+		}
+		out = lastMessageFrame;
+		return true;
 	}
 
 	bool isUp() { return linkUp; }

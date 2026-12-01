@@ -4,6 +4,7 @@
 #include <WiFiNINA.h>
 #include <utility/wifi_drv.h>
 
+#include "console.h"		 // event messages go through the console's out> lines
 #include "node_config.h" // WIFI_SSID comes from NODE_ID
 
 namespace
@@ -44,7 +45,7 @@ namespace
 
 	void fail()
 	{
-		Serial.println(F("Hotspot failed, will retry"));
+		Console::out.println(F("Hotspot failed, will retry"));
 		enter(State::Failed);
 	}
 
@@ -57,14 +58,14 @@ namespace Hotspot
 	{
 		WiFiDrv::wifiDriverInit();
 		const char *firmware = WiFi.firmwareVersion();
-		Serial.print(F("WiFi module firmware "));
-		Serial.print(firmware);
+		Console::out.print(F("WiFi module firmware "));
+		Console::out.print(firmware);
 		if (strcmp(firmware, WIFI_FIRMWARE_LATEST_VERSION) < 0)
 		{
-			Serial.print(F(" - older than " WIFI_FIRMWARE_LATEST_VERSION
+			Console::out.print(F(" - older than " WIFI_FIRMWARE_LATEST_VERSION
 										 ", update it if the hotspot does not appear"));
 		}
-		Serial.println();
+		Console::out.println();
 		start();
 	}
 
@@ -108,9 +109,9 @@ namespace Hotspot
 			if (running)
 			{
 				enter(State::Up);
-				Serial.print(F("Hotspot \""));
-				Serial.print(WIFI_SSID);
-				Serial.println(F("\" up at http://192.168.4.1"));
+				Console::out.print(F("Hotspot \""));
+				Console::out.print(WIFI_SSID);
+				Console::out.println(F("\" up at http://192.168.4.1"));
 			}
 			else if (status == WL_AP_FAILED || now - stateSince >= START_TIMEOUT_MS)
 			{

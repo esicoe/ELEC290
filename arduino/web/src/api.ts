@@ -43,8 +43,15 @@ interface MessageJson {
   text: string;
 }
 
+// Dev only: which module this tab is when talking to the mock, which plays
+// both. ?node=Node01 in the page URL, else NODE in vite.config.ts. The board
+// ignores it, and production builds leave it out.
+const NODE = import.meta.env.DEV ? (new URLSearchParams(location.search).get("node") ?? __NODE__) : "";
+
+const api = (path: string) => (NODE ? `${path}?node=${encodeURIComponent(NODE)}` : path);
+
 async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(path, { cache: "no-store" });
+  const response = await fetch(api(path), { cache: "no-store" });
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return response.json();
 }
@@ -89,7 +96,7 @@ interface Listeners {
 
 // Pushed updates from /ws. Only mock/server.mjs has it; the firmware does not.
 export function subscribe({ onOpen, onLink, onMessages, onClose }: Listeners): () => void {
-  const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${api("/ws")}`);
   let opened = false;
   socket.onopen = () => {
     opened = true;
@@ -108,7 +115,7 @@ export function subscribe({ onOpen, onLink, onMessages, onClose }: Listeners): (
 }
 
 export async function sendMessage(text: string): Promise<void> {
-  const response = await fetch("/send", {
+  const response = await fetch(api("/send"), {
     method: "POST",
     headers: { "Content-Type": "text/plain" },
     body: text,

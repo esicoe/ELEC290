@@ -1,22 +1,27 @@
 // Stand-in for the firmware's web server (src/server.cpp), so the UI can be
-// developed without a board. Same routes, JSON and error texts, plus:
-//   - a simulated peer that acknowledges our messages after a random delay
-//     (the "delivered" read receipt); it only sends what you type here
-//   - a WebSocket at /ws that pushes every change to all connected clients
-//     (the firmware has none; the UI falls back to polling there)
+// developed without boards. It plays both modules of a link (Node01 and
+// Node02), each with its own message store like a real board:
+//   - same routes, JSON and error texts as the firmware
+//   - a client picks its module with ?node=Node01 on every request
+//     (the firmware ignores the query, so the UI can always send it)
+//   - a message reaches the other module only once delivered; a failed one
+//     stays on the sender
+//   - a WebSocket at /ws?node=... pushes each module's changes to its own
+//     clients (the firmware has none; the UI falls back to polling there)
 //
 //   npm run mock                      then "npm run dev" with API = "mock" in vite.config.ts
-//   PORT=9000 PEER_NAME=Node03 npm run mock
+//   PORT=9000 FAIL_CHANCE=0.5 npm run mock
 //
-// Type in this terminal to act as the peer; see HELP below.
+// Type in this terminal to send as a module; see HELP below.
 
 import { createServer } from "node:http";
 import { createInterface } from "node:readline";
 import { WebSocketServer } from "ws";
 
 const PORT = Number(process.env.PORT ?? 8080);
-const NODE_NAME = process.env.NODE_NAME ?? "Node02"; // NODE_NAME in include/node_config.h
-const PEER_NAME = process.env.PEER_NAME ?? "Node01";
+const NODES = (process.env.NODES ?? "Node01,Node02").split(",");
+const DEFAULT_NODE = NODES.includes("Node02") ? "Node02" : NODES[0]; // NODE_ID in include/node_config.h
+if (NODES.length !== 2) throw new Error("NODES must name exactly two modules, e.g. Node01,Node02");
 
 // Limits from the firmware
 const CAPACITY = 8; // Messages::CAPACITY
@@ -30,7 +35,7 @@ const RATES = [1200, 2400, 4800, 9600];
 // Simulation timing, in ms
 const DELIVER_MS = [400, 3000]; // sent -> delivered
 const FAIL_MS = [2000, 4000]; // sent -> failed, after the retries run out
-const FAIL_CHANCE = 0.05;
+const FAIL_CHANCE = Number(process.env.FAIL_CHANCE ?? 0.05);
 const BAD_FRAME_CHANCE = 0.01; // per second
 const STATUS_PUSH_MS = 1000;
 const PING_MS = 15_000;
@@ -39,25 +44,25 @@ const random = ([min, max]) => min + Math.random() * (max - min);
 const log = (...args) => console.log(new Date().toISOString().slice(11, 23), ...args);
 
 // ---------------------------------------------------------------------------
-// State, shared by every client
+// State: one IR link, and a message store per module
 
 const bootAt = Date.now();
 const link = { up: true, baud: 9600, maxBaud: 9600, rxBad: 0 };
-let messages = []; // oldest first, at most CAPACITY
-let newestId = 0;
+const nodes = new Map(NODES.map((name) => [name, { name, messages: [], newestId: 0 }]));
+const peerOf = (node) => nodes.get(NODES.find((name) => name !== node.name));
 
-const find = (id) => messages.find((m) => m.id === id);
+const find = (node, id) => node.messages.find((m) => m.id === id);
 
-function addMessage(from, text, state) {
-  const message = { id: ++newestId, from, text, state, stampMs: Date.now() };
-  messages.push(message);
-  if (messages.length > CAPACITY) messages.shift();
+function addMessage(node, from, text, state) {
+  const message = { id: ++node.newestId, from, text, state, stampMs: Date.now() };
+  node.messages.push(message);
+  if (node.messages.length > CAPACITY) node.messages.shift();
   return message;
 }
 
-const statusJson = () => ({
-  name: NODE_NAME,
-  peer: PEER_NAME,
+const statusJson = (node) => ({
+  name: node.name,
+  peer: peerOf(node).name,
   link: link.up,
   baud: link.baud,
   max_baud: link.maxBaud,
@@ -65,9 +70,9 @@ const statusJson = () => ({
   uptime_ms: Date.now() - bootAt,
 });
 
-const messagesJson = () => {
+const messagesJson = (node) => {
   const now = Date.now();
-  return messages.map((m) => ({
+  return node.messages.map((m) => ({
     id: m.id,
     from: m.from,
     mine: m.state !== "received",
@@ -84,38 +89,40 @@ const isValidText = (bytes) =>
 // ---------------------------------------------------------------------------
 // Simulated IR link
 
-function setState(message, state) {
+function setState(node, message, state) {
   message.state = state;
-  log(`#${message.id} ${state}`);
-  pushMessages();
+  log(`${node.name} #${message.id} ${state}`);
+  pushMessages(node);
 }
 
-function transmit(message) {
+// The other module stores the message once it has it.
+function deliver(to, from, text) {
+  const message = addMessage(to, from.name, text, "received");
+  log(`${to.name} #${message.id} received from ${from.name}: ${text}`);
+  pushMessages(to);
+}
+
+function transmit(node, message) {
   // On the wire: STX..ETX at 10 bits per character, then the module's jitter.
   const airMs = ((message.text.length + FRAME_OVERHEAD) * 10 * 1000) / link.baud;
   setTimeout(() => {
-    if (!find(message.id)) return; // dropped from the store
-    setState(message, "sent");
+    if (!find(node, message.id)) return; // dropped from the store
+    setState(node, message, "sent");
 
     const fails = Math.random() < FAIL_CHANCE;
     setTimeout(
       () => {
-        if (!find(message.id) || message.state !== "sent") return;
+        if (!find(node, message.id) || message.state !== "sent") return;
         if (fails || !link.up) {
-          setState(message, "failed");
+          setState(node, message, "failed"); // the sender's store only
           return;
         }
-        setState(message, "delivered");
+        deliver(peerOf(node), node, message.text);
+        setState(node, message, "delivered");
       },
       fails ? random(FAIL_MS) : random(DELIVER_MS),
     );
   }, airMs + random([30, 150]));
-}
-
-function receive(text) {
-  const message = addMessage(PEER_NAME, text.slice(0, TEXT_MAX), "received");
-  log(`#${message.id} received from ${PEER_NAME}: ${message.text}`);
-  pushMessages();
 }
 
 setInterval(() => {
@@ -147,24 +154,27 @@ function reply(res, status, type, body, headers = {}) {
 const json = (res, status, value) => reply(res, status, JSON_TYPE, JSON.stringify(value));
 const text = (res, status, body, headers) => reply(res, status, TEXT_TYPE, body, headers);
 
-function handleSend(res, body) {
+// ?node=Node01 picks the module; none means DEFAULT_NODE. undefined if unknown.
+const nodeOf = (url) => nodes.get(new URL(url, "http://mock").searchParams.get("node") ?? DEFAULT_NODE);
+
+function handleSend(res, node, body) {
   if (!isValidText(body)) {
     return text(res, 400, "Messages must be 1-120 plain ASCII characters\n");
   }
   if (!link.up) return text(res, 503, "No IR link\n");
-  const pending = messages.filter((m) => m.state === "queued" || m.state === "sent").length;
+  const pending = node.messages.filter((m) => m.state === "queued" || m.state === "sent").length;
   if (pending >= QUEUE_SIZE) return text(res, 503, "Send queue full, try again\n");
 
-  const message = addMessage(NODE_NAME, body.toString("latin1"), "queued");
-  log(`#${message.id} queued: ${message.text}`);
-  pushMessages();
-  transmit(message);
+  const message = addMessage(node, node.name, body.toString("latin1"), "queued");
+  log(`${node.name} #${message.id} queued: ${message.text}`);
+  pushMessages(node);
+  transmit(node, message);
   json(res, 202, { id: message.id });
 }
 
 const ROUTES = {
-  "/status": { method: "GET", handle: (res) => json(res, 200, statusJson()) },
-  "/messages": { method: "GET", handle: (res) => json(res, 200, messagesJson()) },
+  "/status": { method: "GET", handle: (res, node) => json(res, 200, statusJson(node)) },
+  "/messages": { method: "GET", handle: (res, node) => json(res, 200, messagesJson(node)) },
   "/send": { method: "POST", handle: handleSend },
 };
 
@@ -191,40 +201,47 @@ const server = createServer((req, res) => {
     if (route.method !== req.method) {
       return text(res, 405, "Method not allowed\n", { Allow: route.method });
     }
-    route.handle(res, Buffer.concat(chunks));
+    const node = nodeOf(req.url);
+    if (!node) return text(res, 400, "Unknown node\n");
+    route.handle(res, node, Buffer.concat(chunks));
   });
 });
 
 // ---------------------------------------------------------------------------
-// WebSocket: every client gets a snapshot, then each change as it happens.
+// WebSocket: each client gets its own module's snapshot, then that module's
+// changes as they happen. Nothing from one module reaches the other's clients.
 //   {"type":"status","status":{...same as GET /status}}
 //   {"type":"messages","messages":[...same as GET /messages]}
 
 const wss = new WebSocketServer({ server, path: "/ws" });
 
-function broadcast(frame) {
-  if (wss.clients.size === 0) return;
+function sendTo(node, frame) {
   const data = JSON.stringify(frame);
   for (const client of wss.clients) {
-    if (client.readyState === client.OPEN) client.send(data);
+    if (client.node === node.name && client.readyState === client.OPEN) client.send(data);
   }
 }
 
 function pushStatus() {
-  broadcast({ type: "status", status: statusJson() });
+  for (const node of nodes.values()) sendTo(node, { type: "status", status: statusJson(node) });
 }
 
-function pushMessages() {
-  broadcast({ type: "messages", messages: messagesJson() });
+function pushMessages(node) {
+  sendTo(node, { type: "messages", messages: messagesJson(node) });
 }
+
+const openCount = (node) => [...wss.clients].filter((c) => c.node === node.name).length;
 
 wss.on("connection", (socket, req) => {
+  const node = nodeOf(req.url);
+  if (!node) return socket.close(1008, "Unknown node");
+  socket.node = node.name;
   socket.alive = true;
   socket.on("pong", () => (socket.alive = true));
-  socket.on("close", () => log(`ws closed (${wss.clients.size} open)`));
-  log(`ws open from ${req.socket.remoteAddress} (${wss.clients.size} open)`);
-  socket.send(JSON.stringify({ type: "status", status: statusJson() }));
-  socket.send(JSON.stringify({ type: "messages", messages: messagesJson() }));
+  socket.on("close", () => log(`${node.name} ws closed (${openCount(node)} open)`));
+  log(`${node.name} ws open from ${req.socket.remoteAddress} (${openCount(node)} open)`);
+  socket.send(JSON.stringify({ type: "status", status: statusJson(node) }));
+  socket.send(JSON.stringify({ type: "messages", messages: messagesJson(node) }));
 });
 
 setInterval(() => {
@@ -239,16 +256,25 @@ setInterval(() => {
 }, PING_MS);
 
 // ---------------------------------------------------------------------------
-// Console: act as the peer
+// Console
 
-const HELP = `Type a line to receive it from ${PEER_NAME}, or:
-  /link        toggle the IR link up/down
-  /bad         count a corrupted frame (UI shows "Poor")
-  /baud <n>    set the rate (${RATES.join(", ")})
-  /clear       empty the message store
-  /help        this text`;
+const defaultPeer = peerOf(nodes.get(DEFAULT_NODE));
+
+const HELP = `Type a line to deliver it to ${DEFAULT_NODE} from ${defaultPeer.name}, or:
+  /from <node> <text>  deliver text from that module to the other (${NODES.join(", ")})
+  /link                toggle the IR link up/down
+  /bad                 count a corrupted frame (UI shows "Poor")
+  /baud <n>            set the rate (${RATES.join(", ")})
+  /clear               empty both message stores
+  /help                this text`;
 
 const commands = {
+  from(name, ...words) {
+    const from = nodes.get(name);
+    const message = words.join(" ");
+    if (!from || !message) return log(`usage: /from <${NODES.join("|")}> <text>`);
+    deliver(peerOf(from), from, message.slice(0, TEXT_MAX));
+  },
   link() {
     link.up = !link.up;
     log(`link ${link.up ? "up" : "down"}`);
@@ -264,9 +290,11 @@ const commands = {
     log(`baud ${rate}`);
   },
   clear() {
-    messages = [];
-    log("store cleared");
-    pushMessages();
+    for (const node of nodes.values()) {
+      node.messages = [];
+      pushMessages(node);
+    }
+    log("stores cleared");
   },
   help() {
     console.log(HELP);
@@ -276,15 +304,18 @@ const commands = {
 createInterface({ input: process.stdin }).on("line", (line) => {
   const input = line.trim();
   if (!input) return;
-  if (!input.startsWith("/")) return receive(input);
-  const [name, arg] = input.slice(1).split(/\s+/);
+  if (!input.startsWith("/")) {
+    return deliver(nodes.get(DEFAULT_NODE), defaultPeer, input.slice(0, TEXT_MAX));
+  }
+  const [name, ...args] = input.slice(1).split(/\s+/);
   const command = commands[name];
   if (!command) return log(`unknown command /${name}, try /help`);
-  command(arg);
+  command(...args);
   pushStatus();
 });
 
 server.listen(PORT, () => {
-  console.log(`Mock ${NODE_NAME} on http://localhost:${PORT} (WebSocket /ws), peer ${PEER_NAME}`);
+  console.log(`Mock ${NODES.join(" + ")} on http://localhost:${PORT} (WebSocket /ws)`);
+  console.log(`Pick a module with ?node=<name>; without it you are ${DEFAULT_NODE}.`);
   console.log(HELP);
 });

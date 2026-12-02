@@ -3,7 +3,7 @@ import type { Link } from "../api";
 import { GearIcon, MessageIcon, TelescopeIcon, UserIcon } from "../icons";
 
 const ITEMS = [
-  { page: "discover", label: "Discover", Icon: TelescopeIcon },
+  // { page: "discover", label: "Discover", Icon: TelescopeIcon },
   { page: "messages", label: "Messages", Icon: MessageIcon },
   { page: "settings", label: "Settings", Icon: GearIcon },
   { page: "user", label: "User", Icon: UserIcon },
@@ -59,7 +59,8 @@ export function Sidebar({ link, page }: Props) {
             } ${name === "settings" ? "sm:mt-auto" : ""}`}
           >
             <Icon />
-            {label}
+            {/* The module's chat name once known, e.g. "Node01" */}
+            {name === "user" && link ? link.me : label}
           </a>
         ))}
       </nav>

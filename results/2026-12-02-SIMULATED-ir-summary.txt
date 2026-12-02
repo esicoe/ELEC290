@@ -1,0 +1,31 @@
+SIMULATED IR success rate - model over WiFi, NOT a measurement of the IR hardware
+Recorded 2026-12-02 by Node01's `test` command under `sim <cm> <light>`; 256-byte page (3 packets),
+5 trials per baud. Success = page acknowledged AND link stayed at the tested baud (rebuilt from the log).
+Model inputs (ir_sim.cpp): LED 15 mW/sr (ASSUMED), BPW40 2 mA per mW/cm2 and 2 uA/lux, R6 12k,
+D0 thresholds 3.5 V / 1.5 V, noise 30 mV + lamp flicker (ASSUMED), sensor light night 1 / indoor 30 / day 150 lux (ASSUMED).
+
+lighting    cm |            9600 |            4800 |            2400 |            1200
+night      1.0 |    0% (4 fell back) |  100%            |  100%            |  100%           
+night      2.0 |    0%            |  100%            |  100%            |  100%           
+night      5.0 |  100%            |  100%            |  100%            |  100%           
+night     10.0 |  100%            |  100%            |  100%            |  100%           
+night     11.0 |    0%            |    0%            |    0%            |    0%           
+indoor     1.0 |    0% (5 fell back) |  100%            |  100%            |  100%           
+indoor     2.0 |    0%            |  100%            |  100%            |  100%           
+indoor     5.0 |  100%            |  100%            |  100%            |  100%           
+indoor    10.0 |  100%            |  100%            |  100%            |  100%           
+indoor    11.0 |    0%            |    0%            |    0%            |    0%           
+day        1.0 |    0%            |    0%            |    0%            |    0%           
+day        2.0 |    0%            |    0%            |    0%            |    0%           
+day        5.0 |    0%            |    0%            |    0%            |    0%           
+day       10.0 |    0%            |    0%            |    0%            |    0%           
+day       11.0 |    0%            |    0%            |    0%            |    0%           
+
+'(n fell back)': n pages were acknowledged only after the link's automatic rate control had dropped
+below the tested baud; they are not counted as successes at that baud.
+
+Mean time per page (successful, no retransmission):
+  9600 baud: 906 ms (n=18, sd 156) = 283 B/s
+  4800 baud: 1091 ms (n=37, sd 116) = 235 B/s
+  2400 baud: 2043 ms (n=38, sd 73) = 125 B/s
+  1200 baud: 3434 ms (n=40, sd 96) = 75 B/s

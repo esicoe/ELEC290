@@ -1,0 +1,301 @@
+data_type,lighting,lux_on_sensor,distance_cm,baud,trial,success,page_acknowledged,link_at_tested_baud,page_bytes,packets_first_try,packets_sent,transmissions,retransmissions,parity_errors_at_sender,bad_frames_at_sender,page_time_ms,note
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,9600,1,0,0,0,256,0,1,5,4,15,0,6531,"link not at 9600 baud for the whole trial (rates seen: [9600, 1200])"
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,9600,2,0,1,0,256,3,3,3,0,0,0,3380,"link not at 9600 baud for the whole trial (rates seen: [1200, 2400, 4800])"
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,9600,3,0,1,0,256,3,3,3,0,0,0,1093,link not at 9600 baud for the whole trial (rates seen: [4800])
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,9600,4,0,1,0,256,3,3,3,0,0,0,994,link not at 9600 baud for the whole trial (rates seen: [4800])
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,9600,5,0,1,0,256,3,3,3,0,0,0,1035,link not at 9600 baud for the whole trial (rates seen: [4800])
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,4800,1,1,1,1,256,3,3,3,0,0,0,988,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,4800,2,1,1,1,256,3,3,3,0,0,0,1035,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,4800,3,1,1,1,256,3,3,3,0,0,0,1015,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,4800,4,1,1,1,256,2,3,4,1,0,0,2102,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,4800,5,1,1,1,256,3,3,3,0,0,0,1026,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,2400,1,1,1,1,256,3,3,3,0,0,0,1964,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,2400,2,1,1,1,256,3,3,3,0,0,0,2022,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,2400,3,1,1,1,256,3,3,3,0,0,0,2054,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,2400,4,1,1,1,256,3,3,3,0,0,0,2041,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,2400,5,1,1,1,256,3,3,3,0,0,0,2043,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,1200,1,1,1,1,256,3,3,3,0,0,0,3350,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,1200,2,1,1,1,256,3,3,3,0,0,0,3291,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,1200,3,1,1,1,256,3,3,3,0,0,0,3447,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,1200,4,1,1,1,256,3,3,3,0,0,0,3329,
+"SIMULATED (model over WiFi, not a measurement)",night,1,1.0,1200,5,1,1,1,256,3,3,3,0,0,0,3398,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,9600,1,0,0,0,256,0,0,0,0,0,0,,link could not reach this baud (stuck at 4800)
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,9600,2,0,0,0,256,0,0,0,0,0,0,,link could not reach this baud (stuck at 4800)
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,9600,3,0,0,0,256,0,0,0,0,0,0,,link could not reach this baud (stuck at 4800)
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,9600,4,0,0,0,256,0,0,0,0,0,0,,link could not reach this baud (stuck at 4800)
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,9600,5,0,0,0,256,0,0,0,0,0,0,,link could not reach this baud (stuck at 4800)
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,4800,1,1,1,1,256,3,3,3,0,0,0,947,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,4800,2,1,1,1,256,3,3,3,0,0,0,1046,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,4800,3,1,1,1,256,3,3,3,0,0,0,1003,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,4800,4,1,1,1,256,3,3,3,0,0,0,1016,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,4800,5,1,1,1,256,3,3,3,0,0,0,1025,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,2400,1,1,1,1,256,3,3,3,0,0,0,2075,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,2400,2,1,1,1,256,3,3,3,0,0,0,2042,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,2400,3,1,1,1,256,3,3,3,0,0,0,2033,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,2400,4,1,1,1,256,3,3,3,0,0,0,2043,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,2400,5,1,1,1,256,3,3,3,0,0,0,2054,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,1200,1,1,1,1,256,3,3,3,0,0,0,3372,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,1200,2,1,1,1,256,3,3,3,0,0,0,3561,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,1200,3,1,1,1,256,3,3,3,0,0,0,3420,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,1200,4,1,1,1,256,3,3,3,0,0,0,3621,
+"SIMULATED (model over WiFi, not a measurement)",night,1,2.0,1200,5,1,1,1,256,3,3,3,0,0,0,3360,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,9600,1,1,1,1,256,3,3,3,0,0,0,1116,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,9600,2,1,1,1,256,3,3,3,0,0,0,716,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,9600,3,1,1,1,256,3,3,3,0,0,0,724,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,9600,4,1,1,1,256,3,3,3,0,0,0,626,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,9600,5,1,1,1,256,3,3,3,0,0,0,916,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,4800,1,1,1,1,256,3,3,3,0,0,0,1288,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,4800,2,1,1,1,256,3,3,3,0,0,0,1216,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,4800,3,1,1,1,256,3,3,3,0,0,0,1064,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,4800,4,1,1,1,256,3,3,3,0,0,0,1205,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,4800,5,1,1,1,256,3,3,3,0,0,0,1184,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,2400,1,1,1,1,256,3,3,3,0,0,0,2015,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,2400,2,1,1,1,256,3,3,3,0,0,0,2052,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,2400,3,1,1,1,256,3,3,3,0,0,0,2023,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,2400,4,1,1,1,256,3,3,3,0,0,0,2063,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,2400,5,1,1,1,256,3,3,3,0,0,0,2023,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,1200,1,1,1,1,256,3,3,3,0,0,0,3343,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,1200,2,1,1,1,256,3,3,3,0,0,0,3490,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,1200,3,1,1,1,256,3,3,3,0,0,0,3499,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,1200,4,1,1,1,256,3,3,3,0,0,0,3639,
+"SIMULATED (model over WiFi, not a measurement)",night,1,5.0,1200,5,1,1,1,256,3,3,3,0,0,0,3507,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,9600,1,1,1,1,256,3,3,3,0,0,0,1156,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,9600,2,1,1,1,256,2,3,4,1,0,0,1952,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,9600,3,1,1,1,256,3,3,3,0,0,0,885,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,9600,4,1,1,1,256,3,3,3,0,0,0,1026,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,9600,5,1,1,1,256,3,3,3,0,0,0,1025,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,4800,1,1,1,1,256,3,3,3,0,0,0,1157,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,4800,2,1,1,1,256,3,3,3,0,0,0,1225,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,4800,3,1,1,1,256,3,3,3,0,0,0,1034,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,4800,4,1,1,1,256,3,3,3,0,0,0,996,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,4800,5,1,1,1,256,2,3,4,1,0,0,2472,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,2400,1,1,1,1,256,3,3,3,0,0,0,2094,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,2400,2,1,1,1,256,3,3,3,0,0,0,2053,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,2400,3,1,1,1,256,3,3,3,0,0,0,2062,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,2400,4,1,1,1,256,3,3,3,0,0,0,2014,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,2400,5,1,1,1,256,3,3,3,0,0,0,2023,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,1200,1,1,1,1,256,3,3,3,0,0,0,3331,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,1200,2,1,1,1,256,3,3,3,0,0,0,3620,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,1200,3,1,1,1,256,3,3,3,0,0,0,3430,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,1200,4,1,1,1,256,3,3,3,0,0,0,3579,
+"SIMULATED (model over WiFi, not a measurement)",night,1,10.0,1200,5,1,1,1,256,3,3,3,0,0,0,3370,
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,9600,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,9600,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,9600,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,9600,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,9600,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,4800,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,4800,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,4800,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,4800,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,4800,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,2400,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,2400,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,2400,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,2400,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,2400,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,1200,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,1200,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,1200,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,1200,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",night,1,11.0,1200,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,9600,1,0,1,0,256,2,3,7,4,5,0,5060,"link not at 9600 baud for the whole trial (rates seen: [1200, 2400, 4800, 9600, 4800])"
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,9600,2,0,1,0,256,3,3,3,0,0,0,1026,link not at 9600 baud for the whole trial (rates seen: [4800])
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,9600,3,0,1,0,256,3,3,3,0,0,0,1046,link not at 9600 baud for the whole trial (rates seen: [4800])
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,9600,4,0,1,0,256,3,3,3,0,0,0,1104,link not at 9600 baud for the whole trial (rates seen: [4800])
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,9600,5,0,1,0,256,3,3,3,0,0,0,1117,link not at 9600 baud for the whole trial (rates seen: [4800])
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,4800,1,1,1,1,256,3,3,3,0,0,0,1010,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,4800,2,1,1,1,256,3,3,3,0,0,0,1035,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,4800,3,1,1,1,256,3,3,3,0,0,0,995,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,4800,4,1,1,1,256,3,3,3,0,0,0,1026,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,4800,5,1,1,1,256,3,3,3,0,0,0,1224,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,2400,1,1,1,1,256,3,3,3,0,0,0,2064,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,2400,2,1,1,1,256,3,3,3,0,0,0,2054,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,2400,3,1,1,1,256,3,3,3,0,0,0,2191,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,2400,4,1,1,1,256,3,3,3,0,0,0,1961,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,2400,5,1,1,1,256,3,3,3,0,0,0,1984,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,1200,1,1,1,1,256,3,3,3,0,0,0,3382,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,1200,2,1,1,1,256,3,3,3,0,0,0,3411,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,1200,3,1,1,1,256,3,3,3,0,0,0,3521,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,1200,4,1,1,1,256,3,3,3,0,0,0,3441,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,1.0,1200,5,1,1,1,256,3,3,3,0,0,0,3259,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,9600,1,0,0,0,256,0,0,0,0,0,0,,link could not reach this baud (stuck at 4800)
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,9600,2,0,0,0,256,0,0,0,0,0,0,,link could not reach this baud (stuck at 4800)
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,9600,3,0,0,0,256,0,0,0,0,0,0,,link could not reach this baud (stuck at 4800)
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,9600,4,0,0,0,256,0,0,0,0,0,0,,link could not reach this baud (stuck at 4800)
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,9600,5,0,0,0,256,0,0,0,0,0,0,,link could not reach this baud (stuck at 4800)
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,4800,1,1,1,1,256,2,3,4,1,0,0,2079,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,4800,2,1,1,1,256,3,3,3,0,0,0,948,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,4800,3,1,1,1,256,3,3,3,0,0,0,1304,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,4800,4,1,1,1,256,3,3,3,0,0,0,955,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,4800,5,1,1,1,256,3,3,3,0,0,0,1067,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,2400,1,1,1,1,256,3,3,3,0,0,0,2076,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,2400,2,1,1,1,256,2,3,4,1,0,0,4249,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,2400,3,1,1,1,256,3,3,3,0,0,0,2064,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,2400,4,1,1,1,256,3,3,3,0,0,0,2032,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,2400,5,1,1,1,256,3,3,3,0,0,0,2034,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,1200,1,1,1,1,256,3,3,3,0,0,0,3382,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,1200,2,1,1,1,256,3,3,3,0,0,0,3442,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,1200,3,1,1,1,256,3,3,3,0,0,0,3540,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,1200,4,1,1,1,256,3,3,3,0,0,0,3292,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,2.0,1200,5,1,1,1,256,3,3,3,0,0,0,3360,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,9600,1,1,1,1,256,3,3,3,0,0,0,947,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,9600,2,1,1,1,256,3,3,3,0,0,0,1016,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,9600,3,1,1,1,256,3,3,3,0,0,0,817,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,9600,4,1,1,1,256,2,3,4,1,0,0,1325,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,9600,5,1,1,1,256,3,3,3,0,0,0,728,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,4800,1,1,1,1,256,3,3,3,0,0,0,1378,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,4800,2,1,1,1,256,3,3,3,0,0,0,1015,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,4800,3,1,1,1,256,3,3,3,0,0,0,1027,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,4800,4,1,1,1,256,3,3,3,0,0,0,1016,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,4800,5,1,1,1,256,3,3,3,0,0,0,1016,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,2400,1,1,1,1,256,3,3,3,0,0,0,1926,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,2400,2,1,1,1,256,3,3,3,0,0,0,1994,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,2400,3,1,1,1,256,3,3,3,0,0,0,2053,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,2400,4,1,1,1,256,3,3,3,0,0,0,1855,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,2400,5,1,1,1,256,3,3,3,0,0,0,2354,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,1200,1,1,1,1,256,3,3,3,0,0,0,3403,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,1200,2,1,1,1,256,3,3,3,0,0,0,3501,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,1200,3,1,1,1,256,3,3,3,0,0,0,3460,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,1200,4,1,1,1,256,3,3,3,0,0,0,3332,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,5.0,1200,5,1,1,1,256,3,3,3,0,0,0,3321,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,9600,1,1,1,1,256,3,3,3,0,0,0,738,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,9600,2,1,1,1,256,3,3,3,0,0,0,807,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,9600,3,1,1,1,256,3,3,3,0,0,0,1024,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,9600,4,1,1,1,256,3,3,3,0,0,0,1016,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,9600,5,1,1,1,256,3,3,3,0,0,0,1025,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,4800,1,1,1,1,256,3,3,3,0,0,0,1148,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,4800,2,1,1,1,256,3,3,3,0,0,0,1005,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,4800,3,1,1,1,256,3,3,3,0,0,0,1266,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,4800,4,1,1,1,256,3,3,3,0,0,0,1226,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,4800,5,1,1,1,256,3,3,3,0,0,0,1225,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,2400,1,1,1,1,256,3,3,3,0,0,0,2077,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,2400,2,1,1,1,256,3,3,3,0,0,0,2042,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,2400,3,1,1,1,256,3,3,3,0,0,0,2045,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,2400,4,1,1,1,256,2,3,4,1,0,1,4260,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,2400,5,1,1,1,256,3,3,3,0,0,0,2033,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,1200,1,1,1,1,256,3,3,3,0,0,0,3384,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,1200,2,1,1,1,256,3,3,3,0,0,0,3481,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,1200,3,1,1,1,256,3,3,3,0,0,0,3472,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,1200,4,1,1,1,256,3,3,3,0,0,0,3484,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,10.0,1200,5,1,1,1,256,3,3,3,0,0,0,3531,
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,9600,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,9600,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,9600,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,9600,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,9600,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,4800,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,4800,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,4800,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,4800,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,4800,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,2400,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,2400,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,2400,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,2400,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,2400,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,1200,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,1200,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,1200,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,1200,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",indoor,30,11.0,1200,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,9600,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,9600,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,9600,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,9600,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,9600,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,4800,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,4800,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,4800,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,4800,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,4800,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,2400,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,2400,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,2400,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,2400,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,2400,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,1200,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,1200,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,1200,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,1200,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,1.0,1200,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,9600,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,9600,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,9600,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,9600,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,9600,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,4800,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,4800,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,4800,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,4800,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,4800,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,2400,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,2400,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,2400,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,2400,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,2400,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,1200,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,1200,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,1200,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,1200,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,2.0,1200,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,9600,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,9600,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,9600,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,9600,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,9600,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,4800,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,4800,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,4800,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,4800,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,4800,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,2400,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,2400,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,2400,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,2400,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,2400,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,1200,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,1200,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,1200,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,1200,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,5.0,1200,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,9600,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,9600,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,9600,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,9600,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,9600,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,4800,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,4800,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,4800,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,4800,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,4800,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,2400,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,2400,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,2400,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,2400,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,2400,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,1200,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,1200,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,1200,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,1200,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,10.0,1200,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,9600,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,9600,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,9600,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,9600,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,9600,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,4800,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,4800,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,4800,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,4800,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,4800,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,2400,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,2400,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,2400,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,2400,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,2400,5,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,1200,1,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,1200,2,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,1200,3,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,1200,4,0,0,0,256,0,0,0,0,0,0,,no link
+"SIMULATED (model over WiFi, not a measurement)",day,150,11.0,1200,5,0,0,0,256,0,0,0,0,0,0,,no link

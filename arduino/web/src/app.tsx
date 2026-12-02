@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { getLink, getMessages, sendMessage, type Link, type Message } from "./api";
+import { getLink, getMessages, sendMessage, subscribe, type Link, type Message } from "./api";
 import { Sidebar } from "./components/Sidebar";
 import { Messages } from "./pages/Messages";
 import { Placeholder } from "./pages/Placeholder";
 
 const POLL_MS = 1000;
+const WS_RETRY_MS = 3000; // after a WebSocket that was open drops
 
 const PLACEHOLDERS: Record<string, string> = {
   discover: "Discover",
@@ -22,6 +23,7 @@ export function App() {
   const [link, setLink] = useState<Link | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const latest = useRef(0);
+  const live = useRef(false); // a WebSocket is open and pushing updates
 
   const refresh = async () => {
     const request = ++latest.current;
@@ -42,24 +44,52 @@ export function App() {
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
+    let retry: ReturnType<typeof setTimeout>;
     let stopped = false;
+    let everLive = false;
+    let unsubscribe = () => {};
+
+    // Polls only while no WebSocket is pushing updates.
     const poll = async () => {
-      await refresh();
+      if (!live.current) await refresh();
       if (!stopped) timer = setTimeout(poll, POLL_MS);
     };
+
+    const connect = () => {
+      unsubscribe = subscribe({
+        onOpen: () => {
+          live.current = everLive = true;
+          latest.current++; // drop any poll still in flight
+        },
+        onLink: setLink,
+        onMessages: setMessages,
+        onClose: (opened) => {
+          live.current = false;
+          // No /ws at all (the board): polling only, no more attempts.
+          if (!opened && !everLive) return;
+          if (opened) setLink(null);
+          if (!stopped) retry = setTimeout(connect, WS_RETRY_MS);
+        },
+      });
+    };
+
+    connect();
     poll();
     const onHashChange = () => setPage(currentPage());
     addEventListener("hashchange", onHashChange);
     return () => {
       stopped = true;
+      live.current = false;
       clearTimeout(timer);
+      clearTimeout(retry);
+      unsubscribe();
       removeEventListener("hashchange", onHashChange);
     };
   }, []);
 
   const send = async (text: string) => {
     await sendMessage(text);
-    void refresh();
+    if (!live.current) void refresh(); // the WebSocket pushes the change itself
   };
 
   return (

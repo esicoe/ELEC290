@@ -1,4 +1,4 @@
-// Talks to the firmware's HTTP routes in src/server.cpp.
+// Talks to the firmware's HTTP routes in src/server.cpp, or to mock/server.mjs.
 
 export interface Message {
   id: number;
@@ -49,21 +49,17 @@ async function getJson<T>(path: string): Promise<T> {
   return response.json();
 }
 
-export async function getLink(): Promise<Link> {
-  const status = await getJson<StatusJson>("/status");
-  return {
-    connected: status.link,
-    me: status.name,
-    peer: status.peer,
-    baud: status.baud,
-    maxBaud: status.max_baud,
-    rxBad: status.rx_bad,
-  };
-}
+const toLink = (status: StatusJson): Link => ({
+  connected: status.link,
+  me: status.name,
+  peer: status.peer,
+  baud: status.baud,
+  maxBaud: status.max_baud,
+  rxBad: status.rx_bad,
+});
 
-export async function getMessages(): Promise<Message[]> {
+function toMessages(messages: MessageJson[]): Message[] {
   const now = Date.now();
-  const messages = await getJson<MessageJson[]>("/messages");
   return messages.map((message) => ({
     id: message.id,
     from: message.from,
@@ -74,6 +70,41 @@ export async function getMessages(): Promise<Message[]> {
     delivered: message.state === "delivered",
     failed: message.state === "failed",
   }));
+}
+
+export const getLink = async () => toLink(await getJson<StatusJson>("/status"));
+
+export const getMessages = async () => toMessages(await getJson<MessageJson[]>("/messages"));
+
+type Frame =
+  | { type: "status"; status: StatusJson }
+  | { type: "messages"; messages: MessageJson[] };
+
+interface Listeners {
+  onOpen: () => void;
+  onLink: (link: Link) => void;
+  onMessages: (messages: Message[]) => void;
+  onClose: (opened: boolean) => void; // opened: false if it never connected
+}
+
+// Pushed updates from /ws. Only mock/server.mjs has it; the firmware does not.
+export function subscribe({ onOpen, onLink, onMessages, onClose }: Listeners): () => void {
+  const socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  let opened = false;
+  socket.onopen = () => {
+    opened = true;
+    onOpen();
+  };
+  socket.onmessage = (event) => {
+    const frame: Frame = JSON.parse(event.data);
+    if (frame.type === "status") onLink(toLink(frame.status));
+    else if (frame.type === "messages") onMessages(toMessages(frame.messages));
+  };
+  socket.onclose = () => onClose(opened);
+  return () => {
+    socket.onclose = null;
+    socket.close();
+  };
 }
 
 export async function sendMessage(text: string): Promise<void> {

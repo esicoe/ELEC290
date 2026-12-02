@@ -4,6 +4,7 @@
 //   - same routes, JSON and error texts as the firmware
 //   - a client picks its module with ?node=Node01 on every request
 //     (the firmware ignores the query, so the UI can always send it)
+//   - the link is up only once both modules have a client (polling or /ws)
 //   - a message reaches the other module only once delivered; a failed one
 //     stays on the sender
 //   - a WebSocket at /ws?node=... pushes each module's changes to its own
@@ -39,6 +40,9 @@ const FAIL_CHANCE = Number(process.env.FAIL_CHANCE ?? 0.05);
 const BAD_FRAME_CHANCE = 0.01; // per second
 const STATUS_PUSH_MS = 1000;
 const PING_MS = 15_000;
+// A module counts as present while it has a WebSocket open or has polled this
+// recently (the UI polls every second). Like LINK_TIMEOUT_MS in fso_link.cpp.
+const PRESENCE_MS = 4000;
 
 const random = ([min, max]) => min + Math.random() * (max - min);
 const log = (...args) => console.log(new Date().toISOString().slice(11, 23), ...args);
@@ -47,9 +51,29 @@ const log = (...args) => console.log(new Date().toISOString().slice(11, 23), ...
 // State: one IR link, and a message store per module
 
 const bootAt = Date.now();
-const link = { up: true, baud: 9600, maxBaud: 9600, rxBad: 0 };
-const nodes = new Map(NODES.map((name) => [name, { name, messages: [], newestId: 0 }]));
+// enabled: the /link console toggle. The link is only up while it is enabled
+// and both modules have a client, so neither shows "Connected" alone.
+const link = { enabled: true, baud: 9600, maxBaud: 9600, rxBad: 0 };
+const nodes = new Map(
+  NODES.map((name) => [name, { name, messages: [], newestId: 0, lastPoll: 0, heard: false }]),
+);
 const peerOf = (node) => nodes.get(NODES.find((name) => name !== node.name));
+
+const sockets = (node) => [...wss.clients].filter((c) => c.node === node.name);
+const isPresent = (node) => sockets(node).length > 0 || Date.now() - node.lastPoll < PRESENCE_MS;
+const isLinkUp = () => link.enabled && NODES.every((name) => isPresent(nodes.get(name)));
+
+// Logs and pushes a change in the link, and remembers each module once heard.
+let wasUp = false;
+function checkLink() {
+  const up = isLinkUp();
+  if (up) for (const node of nodes.values()) node.heard = true;
+  if (up === wasUp) return;
+  wasUp = up;
+  const missing = NODES.filter((name) => !isPresent(nodes.get(name)));
+  log(up ? "link up" : `link down (${link.enabled ? `waiting for ${missing.join(", ")}` : "/link off"})`);
+  pushStatus();
+}
 
 const find = (node, id) => node.messages.find((m) => m.id === id);
 
@@ -62,8 +86,8 @@ function addMessage(node, from, text, state) {
 
 const statusJson = (node) => ({
   name: node.name,
-  peer: peerOf(node).name,
-  link: link.up,
+  peer: peerOf(node).heard ? peerOf(node).name : "", // "" until first heard, like Link::peerName()
+  link: isLinkUp(),
   baud: link.baud,
   max_baud: link.maxBaud,
   rx_bad: link.rxBad,
@@ -113,7 +137,7 @@ function transmit(node, message) {
     setTimeout(
       () => {
         if (!find(node, message.id) || message.state !== "sent") return;
-        if (fails || !link.up) {
+        if (fails || !isLinkUp()) {
           setState(node, message, "failed"); // the sender's store only
           return;
         }
@@ -126,7 +150,8 @@ function transmit(node, message) {
 }
 
 setInterval(() => {
-  if (link.up && Math.random() < BAD_FRAME_CHANCE) {
+  checkLink(); // a poller that stopped drops the link here
+  if (isLinkUp() && Math.random() < BAD_FRAME_CHANCE) {
     link.rxBad++;
     log(`bad frame (rx_bad ${link.rxBad})`);
   }
@@ -161,7 +186,7 @@ function handleSend(res, node, body) {
   if (!isValidText(body)) {
     return text(res, 400, "Messages must be 1-120 plain ASCII characters\n");
   }
-  if (!link.up) return text(res, 503, "No IR link\n");
+  if (!isLinkUp()) return text(res, 503, "No IR link\n");
   const pending = node.messages.filter((m) => m.state === "queued" || m.state === "sent").length;
   if (pending >= QUEUE_SIZE) return text(res, 503, "Send queue full, try again\n");
 
@@ -203,6 +228,8 @@ const server = createServer((req, res) => {
     }
     const node = nodeOf(req.url);
     if (!node) return text(res, 400, "Unknown node\n");
+    node.lastPoll = Date.now();
+    checkLink();
     route.handle(res, node, Buffer.concat(chunks));
   });
 });
@@ -230,16 +257,18 @@ function pushMessages(node) {
   sendTo(node, { type: "messages", messages: messagesJson(node) });
 }
 
-const openCount = (node) => [...wss.clients].filter((c) => c.node === node.name).length;
-
 wss.on("connection", (socket, req) => {
   const node = nodeOf(req.url);
   if (!node) return socket.close(1008, "Unknown node");
   socket.node = node.name;
   socket.alive = true;
   socket.on("pong", () => (socket.alive = true));
-  socket.on("close", () => log(`${node.name} ws closed (${openCount(node)} open)`));
-  log(`${node.name} ws open from ${req.socket.remoteAddress} (${openCount(node)} open)`);
+  socket.on("close", () => {
+    log(`${node.name} ws closed (${sockets(node).length} open)`);
+    checkLink();
+  });
+  log(`${node.name} ws open from ${req.socket.remoteAddress} (${sockets(node).length} open)`);
+  checkLink(); // pushes status to everyone if this completes the pair
   socket.send(JSON.stringify({ type: "status", status: statusJson(node) }));
   socket.send(JSON.stringify({ type: "messages", messages: messagesJson(node) }));
 });
@@ -262,7 +291,7 @@ const defaultPeer = peerOf(nodes.get(DEFAULT_NODE));
 
 const HELP = `Type a line to deliver it to ${DEFAULT_NODE} from ${defaultPeer.name}, or:
   /from <node> <text>  deliver text from that module to the other (${NODES.join(", ")})
-  /link                toggle the IR link up/down
+  /link                enable/disable the IR link (also down until both modules have a client)
   /bad                 count a corrupted frame (UI shows "Poor")
   /baud <n>            set the rate (${RATES.join(", ")})
   /clear               empty both message stores
@@ -276,8 +305,9 @@ const commands = {
     deliver(peerOf(from), from, message.slice(0, TEXT_MAX));
   },
   link() {
-    link.up = !link.up;
-    log(`link ${link.up ? "up" : "down"}`);
+    link.enabled = !link.enabled;
+    log(`link ${link.enabled ? "enabled" : "disabled"}`);
+    checkLink();
   },
   bad() {
     link.rxBad++;

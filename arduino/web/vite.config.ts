@@ -17,7 +17,7 @@ const API_TARGET = process.env.API_TARGET ?? API_HOSTS[API];
 // Which module this browser is, for the mock (it plays both). Override per tab
 // with ?node=Node01 in the page URL, or MOCK_NODE=Node01 npm run dev.
 // The board ignores it, and production builds never send it.
-const NODE = "Node01";
+const NODE = "Node02";
 
 export default defineConfig({
   plugins: [preact(), tailwindcss()],
